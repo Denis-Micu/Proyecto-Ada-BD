@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "Gestor de suscripciones - API REST (UD6)",
+    "description": "Pruebas de la API REST de categorías, servicios y suscripciones. Ejecutar en orden: primero se crean registros nuevos, luego se modifican y al final se borran (en orden inverso por las claves ajenas). Los datos de prueba originales no se borran.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/gestor" },
+    { "key": "idCategoria", "value": "" },
+    { "key": "idServicio", "value": "" },
+    { "key": "idSuscripcion", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Categorías",
+      "item": [
+        {
+          "name": "GET todas las categorías",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias" }
+        },
+        {
+          "name": "GET categoría por id",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Es la categoría 1', () => pm.expect(pm.response.json().idCategoria).to.eql(1));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/1" }
+        },
+        {
+          "name": "POST crear categoría",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('idCategoria', pm.response.json().idCategoria);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Videojuegos\",\n  \"color\": \"#00AA00\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "PUT modificar categoría",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Nombre cambiado', () => pm.expect(pm.response.json().nombre).to.eql('Videojuegos y consolas'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Videojuegos y consolas\",\n  \"color\": \"#0055FF\"\n}" },
+            "url": "{{baseUrl}}/categorias/{{idCategoria}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Servicios",
+      "item": [
+        {
+          "name": "GET todos los servicios",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/servicios" }
+        },
+        {
+          "name": "GET servicio por id",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Es el servicio 1', () => pm.expect(pm.response.json().idServicio).to.eql(1));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/servicios/1" }
+        },
+        {
+          "name": "POST crear servicio",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('idServicio', pm.response.json().idServicio);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idCategoria\": {{idCategoria}},\n  \"nombre\": \"Xbox Game Pass\",\n  \"url\": \"https://www.xbox.com\",\n  \"logo\": null\n}" },
+            "url": "{{baseUrl}}/servicios"
+          }
+        },
+        {
+          "name": "PUT modificar servicio",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Nombre cambiado', () => pm.expect(pm.response.json().nombre).to.eql('Xbox Game Pass Ultimate'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idCategoria\": {{idCategoria}},\n  \"nombre\": \"Xbox Game Pass Ultimate\",\n  \"url\": \"https://www.xbox.com/game-pass\",\n  \"logo\": null\n}" },
+            "url": "{{baseUrl}}/servicios/{{idServicio}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Suscripciones",
+      "item": [
+        {
+          "name": "GET todas las suscripciones",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/suscripciones" }
+        },
+        {
+          "name": "GET suscripción por id",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Es la suscripción 1', () => pm.expect(pm.response.json().idSuscripcion).to.eql(1));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/suscripciones/1" }
+        },
+        {
+          "name": "POST crear suscripción",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 201', () => pm.response.to.have.status(201));",
+            "pm.test('Pone el estado por defecto', () => pm.expect(pm.response.json().estado).to.eql('ACTIVA'));",
+            "pm.collectionVariables.set('idSuscripcion', pm.response.json().idSuscripcion);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 1,\n  \"idServicio\": {{idServicio}},\n  \"importe\": 14.99,\n  \"periodicidad\": \"MENSUAL\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2027-01-01\",\n  \"notas\": \"Creada desde Postman\"\n}" },
+            "url": "{{baseUrl}}/suscripciones"
+          }
+        },
+        {
+          "name": "PUT modificar suscripción",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+            "pm.test('Estado cambiado', () => pm.expect(pm.response.json().estado).to.eql('PAUSADA'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 1,\n  \"idServicio\": {{idServicio}},\n  \"importe\": 149.99,\n  \"periodicidad\": \"ANUAL\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2027-12-01\",\n  \"estado\": \"PAUSADA\",\n  \"diasAviso\": 15,\n  \"notas\": \"Cambiada a plan anual\"\n}" },
+            "url": "{{baseUrl}}/suscripciones/{{idSuscripcion}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Borrados (en orden inverso por las claves ajenas)",
+      "item": [
+        {
+          "name": "DELETE borrar suscripción",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 204', () => pm.response.to.have.status(204));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/suscripciones/{{idSuscripcion}}" }
+        },
+        {
+          "name": "DELETE borrar servicio",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 204', () => pm.response.to.have.status(204));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/servicios/{{idServicio}}" }
+        },
+        {
+          "name": "DELETE borrar categoría",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 204', () => pm.response.to.have.status(204));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/categorias/{{idCategoria}}" }
+        },
+        {
+          "name": "GET la categoría borrada ya no existe (404)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/{{idCategoria}}" }
+        }
+      ]
+    },
+    {
+      "name": "5. Gestión de errores",
+      "item": [
+        {
+          "name": "404 - GET categoría que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 404', () => pm.response.to.have.status(404));",
+            "pm.test('Trae mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/999" }
+        },
+        {
+          "name": "404 - GET servicio que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/servicios/999" }
+        },
+        {
+          "name": "404 - PUT suscripción que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 1,\n  \"idServicio\": 1,\n  \"importe\": 9.99,\n  \"periodicidad\": \"MENSUAL\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2027-01-01\"\n}" },
+            "url": "{{baseUrl}}/suscripciones/999"
+          }
+        },
+        {
+          "name": "404 - DELETE servicio que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/servicios/999" }
+        },
+        {
+          "name": "400 - POST categoría sin nombre",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"color\": \"#FF0000\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "400 - POST categoría con color mal escrito",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Deportes\",\n  \"color\": \"rojo\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "400 - POST categoría con nombre repetido",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Streaming\",\n  \"color\": \"#FF0000\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "400 - POST servicio con categoría que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idCategoria\": 999,\n  \"nombre\": \"Servicio inventado\"\n}" },
+            "url": "{{baseUrl}}/servicios"
+          }
+        },
+        {
+          "name": "400 - DELETE servicio que tiene suscripciones",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/servicios/1" }
+        },
+        {
+          "name": "400 - POST suscripción con periodicidad no válida",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 1,\n  \"idServicio\": 1,\n  \"importe\": 9.99,\n  \"periodicidad\": \"DIARIA\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2026-12-02\"\n}" },
+            "url": "{{baseUrl}}/suscripciones"
+          }
+        },
+        {
+          "name": "400 - POST suscripción con importe negativo",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 1,\n  \"idServicio\": 1,\n  \"importe\": -5,\n  \"periodicidad\": \"MENSUAL\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2027-01-01\"\n}" },
+            "url": "{{baseUrl}}/suscripciones"
+          }
+        },
+        {
+          "name": "400 - POST suscripción con usuario que no existe",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"idUsuario\": 999,\n  \"idServicio\": 1,\n  \"importe\": 9.99,\n  \"periodicidad\": \"MENSUAL\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"proximoPago\": \"2027-01-01\"\n}" },
+            "url": "{{baseUrl}}/suscripciones"
+          }
+        },
+        {
+          "name": "400 - JSON mal escrito",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sin cerrar\"" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "400 - id que no es un número",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/abc" }
+        },
+        {
+          "name": "405 - método no permitido (PATCH)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Devuelve 405', () => pm.response.to.have.status(405));"
+          ] } }],
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/categorias/1" }
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@ El usuario apunta sus suscripciones (Netflix, Spotify, el gimnasio...) y la apli
 
 Es un prototipo para clase, así que se ha hecho lo más sencillo posible.
 
+En la **UD6** se ha añadido al mismo proyecto una API REST con Spring Boot para tres de las tablas. Está explicada al final, en [API REST (UD6)](#api-rest-ud6).
+
 ## Tecnologías
 
 - Java 21 y Maven
@@ -146,3 +148,88 @@ Cada pantalla enseña una forma distinta de acceder a la base de datos:
 4. **Detalle de suscripción**: historial de pagos y botón para registrar un pago (transacción).
 
 El resto de pantallas de la aplicación completa solo están en los wireframes.
+
+## API REST (UD6)
+
+API REST hecha con Spring Boot para las tablas `categoria`, `servicio` y `suscripcion`, que están relacionadas entre sí (una categoría tiene muchos servicios y un servicio tiene muchas suscripciones). Usa la misma base de datos `gestor_suscripciones`, con los datos que ya tiene.
+
+### Tecnologías
+
+- Spring Boot con Spring Web, Spring Data JPA, Spring Boot DevTools y el conector de MySQL.
+- La configuración está en `src/main/resources/application.properties`. `ddl-auto` está en `none` para que no se borren ni se vuelvan a crear las tablas al arrancar.
+
+### Paquetes
+
+Todo está en `org.poligonosur.api`, separado del resto del proyecto:
+
+```
+api/
+├── ApiApplication.java   clase que arranca la API
+├── entity/               Categoria, Servicio y Suscripcion (entidades JPA)
+├── repository/           interfaces que heredan de JpaRepository
+├── service/              clases @Service que usan los repositorios
+└── controller/           clases @RestController con las rutas
+```
+
+### Cómo arrancarla
+
+1. Tener MySQL en marcha con la base de datos creada (ver el punto 1 de arriba).
+2. Ejecutar la clase `org.poligonosur.api.ApiApplication` desde el IDE, o con Maven:
+
+```
+mvn spring-boot:run
+```
+
+La API queda en `http://localhost:8080/gestor`. Si el puerto 8080 está ocupado, se puede cambiar añadiendo `server.port=8081` al `application.properties`.
+
+### Rutas
+
+Las tres tablas tienen las mismas rutas:
+
+| Ruta | Método | Qué hace | Respuesta correcta |
+|---|---|---|---|
+| `/gestor/categorias` | GET | Lista todas las categorías | 200 |
+| `/gestor/categorias` | POST | Crea una categoría | 201 |
+| `/gestor/categorias/{id}` | GET | Busca una categoría | 200 |
+| `/gestor/categorias/{id}` | PUT | Modifica una categoría | 200 |
+| `/gestor/categorias/{id}` | DELETE | Borra una categoría | 204 |
+
+Igual con `/gestor/servicios` y `/gestor/suscripciones`.
+
+Ejemplos de cuerpo para el POST y el PUT:
+
+```json
+{ "nombre": "Videojuegos", "color": "#00AA00" }
+
+{ "idCategoria": 1, "nombre": "Xbox Game Pass", "url": "https://www.xbox.com", "logo": null }
+
+{ "idUsuario": 1, "idServicio": 1, "importe": 14.99, "periodicidad": "MENSUAL",
+  "fechaInicio": "2026-12-01", "proximoPago": "2027-01-01", "notas": "Plan básico" }
+```
+
+Si no se mandan el `color`, el `estado` o los `diasAviso`, se ponen los mismos valores por defecto que en la tabla (`#808080`, `ACTIVA` y `7`).
+
+### Gestión de errores
+
+Cuando algo falla, la API devuelve el código adecuado y un mensaje en JSON, por ejemplo `{"error": "No existe la categoría con id 99"}`:
+
+| Código | Cuándo |
+|---|---|
+| 404 | El id no existe (GET, PUT o DELETE) |
+| 400 | Faltan datos obligatorios, un valor no es válido (color, periodicidad, estado, importe negativo...), la categoría, el servicio o el usuario no existen, el nombre está repetido o se intenta borrar un servicio que tiene suscripciones |
+| 400 | El JSON está mal escrito o el id no es un número |
+| 405 | Se usa un método que la API no tiene |
+
+### Recursividad infinita
+
+Al pasar a JSON una categoría, sale con sus servicios; cada servicio tiene su categoría, que a su vez tiene sus servicios... y así sin fin. Para evitarlo:
+
+- `@JsonManagedReference` va en las listas (`Categoria.servicios` y `Servicio.suscripciones`). Es el lado que sí se muestra.
+- `@JsonBackReference` va en el lado contrario (`Servicio.categoria` y `Suscripcion.servicio`). Ese lado no se muestra.
+
+Así, una categoría sale con sus servicios y cada servicio con sus suscripciones, pero nunca se vuelve hacia atrás. Como el lado `@JsonBackReference` no se lee del JSON, la relación se guarda con los campos `idCategoria` e `idServicio`.
+
+### Pruebas con Postman
+
+- `gestor-api.postman_collection.json`: colección con 31 peticiones en 5 carpetas (categorías, servicios, suscripciones, borrados y gestión de errores). Cada una tiene su test. Se importa en Postman y se ejecuta en orden: lo que se crea en las pruebas se borra al final, así que los datos de ejemplo no se tocan.
+- `Practica-UD6-API-REST-Postman.pdf`: documento de la entrega con las capturas de todas las pruebas.
